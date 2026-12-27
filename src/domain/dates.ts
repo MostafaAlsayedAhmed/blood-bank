@@ -28,6 +28,24 @@ export function ageOn(dateOfBirth: string, onDate: string): number {
   return age;
 }
 
+/**
+ * The ISO date `years` years before `onDate`; 29 Feb falls back to 28 Feb in
+ * non-leap years, matching how `ageOn` counts birthdays.
+ */
+export function isoYearsBefore(onDate: string, years: number): string {
+  const [y, m, d] = onDate.split("-").map(Number) as [number, number, number];
+  const year = y - years;
+  const lastDay = new Date(Date.UTC(year, m, 0)).getUTCDate();
+  return `${String(year).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(Math.min(d, lastDay)).padStart(2, "0")}`;
+}
+
+/** The ISO date one day after `value`. */
+export function isoNextDay(value: string): string {
+  const date = new Date(`${value}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
 /** "YYYY-MM" → "YYYY-MM-01". */
 export function monthToFirstDay(month: string): string {
   return `${month}-01`;

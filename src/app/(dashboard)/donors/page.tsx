@@ -8,6 +8,7 @@ import { DonorFiltersForm } from "@/features/donors/components/donor-filters";
 import { DonorSearch } from "@/features/donors/components/donor-search";
 import { DonorTable } from "@/features/donors/components/donor-table";
 import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { hospitalToday } from "@/lib/today";
 
@@ -38,17 +39,18 @@ export default async function DonorsPage({ searchParams }: { searchParams: Searc
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">{t("donors.title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("donors.count", { count: result.total })}</p>
-        </div>
-        {roleHasPermission(ctx.role, "donor:create") ? (
-          <Link href="/donors/new" className={buttonVariants()}>
-            {t("donors.add")}
-          </Link>
-        ) : null}
-      </div>
+      <PageHeader
+        title={t("donors.title")}
+        description={t("donors.count", { count: result.total })}
+        actions={
+          roleHasPermission(ctx.role, "donor:create") ? (
+            <Link href="/donors/new" className={buttonVariants()}>
+              <span aria-hidden="true" className="text-lg leading-none">+</span>
+              {t("donors.add")}
+            </Link>
+          ) : null
+        }
+      />
 
       <DonorFiltersForm filters={filters} areas={areas} />
 
@@ -59,7 +61,7 @@ export default async function DonorsPage({ searchParams }: { searchParams: Searc
           <div className="flex flex-col gap-3">
             <DonorTable rows={result.rows} caption={t("donors.title")} />
             {result.pages > 1 ? (
-              <nav aria-label={pageLabel} className="flex items-center gap-3 text-sm">
+              <nav aria-label={pageLabel} className="flex items-center justify-center gap-3 text-sm">
                 {result.page > 1 ? (
                   <Link
                     href={pageHref(filters, result.page - 1)}
@@ -68,7 +70,7 @@ export default async function DonorsPage({ searchParams }: { searchParams: Searc
                     {t("common.previous")}
                   </Link>
                 ) : null}
-                <span>{pageLabel}</span>
+                <span className="text-muted-foreground">{pageLabel}</span>
                 {result.page < result.pages ? (
                   <Link
                     href={pageHref(filters, result.page + 1)}

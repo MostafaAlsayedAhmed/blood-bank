@@ -50,6 +50,27 @@ export function DonorStatusBadges(props: {
   );
 }
 
+type StatusBadgeProps =
+  | { axis: "verification"; value: VerificationStatus }
+  | { axis: "eligibility"; value: EligibilityStatus }
+  | { axis: "activity"; value: ActivityStatus }
+  | { axis: "availability"; value: Availability };
+
+/** A single status axis, for places that discuss one axis at a time. */
+export function StatusBadge(props: StatusBadgeProps) {
+  const t = useTranslations("enums");
+  switch (props.axis) {
+    case "verification":
+      return <Badge tone={VERIFICATION_TONE[props.value]}>{t(`verificationStatus.${props.value}`)}</Badge>;
+    case "eligibility":
+      return <Badge tone={ELIGIBILITY_TONE[props.value]}>{t(`eligibilityStatus.${props.value}`)}</Badge>;
+    case "activity":
+      return <Badge tone={props.value === "ACTIVE" ? "info" : "negative"}>{t(`activityStatus.${props.value}`)}</Badge>;
+    case "availability":
+      return <Badge tone={AVAILABILITY_TONE[props.value]}>{t(`availability.${props.value}`)}</Badge>;
+  }
+}
+
 /** Blood group with its source, so a self-reported group is never mistaken for a verified one (D3). */
 export function BloodGroupBadge({ value }: { value: { group: BloodGroup; basis: BloodGroupBasis } | null }) {
   const t = useTranslations("enums.bloodGroupBasis");

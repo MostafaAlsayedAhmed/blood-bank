@@ -35,6 +35,8 @@ export default defineConfig({
     ? undefined
     : {
         command: "pnpm start",
+        // Cloudflare's always-pass Turnstile test keys, so e2e never depends on a real challenge.
+        env: { TURNSTILE_SITE_KEY: "1x00000000000000000000AA", TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA" },
         url: "http://localhost:3000/api/health",
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,

@@ -18,20 +18,22 @@ export default async function PrivacyPage() {
   const t = await getTranslations("privacyNotice");
   const tCommon = await getTranslations("common");
   return (
-    <article className="flex flex-col gap-5">
+    <article className="flex flex-col gap-6">
       <DraftBanner />
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("title")}</h1>
         <p className="text-xs text-muted-foreground">{tCommon("version", { version: PRIVACY_NOTICE_VERSION })}</p>
       </div>
-      <p>{t("intro")}</p>
-      {SECTIONS.map((section) => (
-        <section key={section} className="flex flex-col gap-1">
-          <h2 className="font-semibold">{t(`${section}Heading`)}</h2>
-          <p className="text-sm text-muted-foreground">{t(`${section}Body`)}</p>
-        </section>
-      ))}
-      <section className="flex flex-col gap-2 rounded-lg border p-4 text-sm">
+      <p className="leading-relaxed">{t("intro")}</p>
+      <div className="flex flex-col divide-y rounded-2xl border bg-card shadow-xs">
+        {SECTIONS.map((section) => (
+          <section key={section} className="flex flex-col gap-1.5 p-5">
+            <h2 className="font-bold">{t(`${section}Heading`)}</h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">{t(`${section}Body`)}</p>
+          </section>
+        ))}
+      </div>
+      <section className="flex flex-col gap-3 rounded-2xl border border-primary/20 bg-primary-subtle/50 p-5 text-sm leading-relaxed">
         <p>{t("consentRegistry")}</p>
         <p>{t("consentContact")}</p>
       </section>

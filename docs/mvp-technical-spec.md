@@ -668,13 +668,13 @@ Egypt's 2024 Cloud First Policy requires "secret" and "top secret" government da
 |---|---|
 | Authentication | Better Auth email+password with `disableSignUp: true`. Staff are created by ADMIN or `npx auth create-admin` ([Better Auth 1.7](https://better-auth.com/blog/1-7)). scrypt default or argon2id at OWASP parameters (≥19 MiB, t=2) ([Better Auth email/password](https://www.better-auth.com/docs/authentication/email-password); [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)). Minimum password length raised above the default 8 (Assumption A14: 12). TOTP second factor for ADMIN before go-live (Phase 8) |
 | Sessions | DB sessions. Cookies HttpOnly, Secure, SameSite=Lax ([Next.js Authentication](https://nextjs.org/docs/app/guides/authentication)). Idle and absolute timeouts per O9. Sessions revoked on password reset or disable |
-| Rate limiting | Better Auth limiter (on by default in production; sign-in limited to 3 per 10 s) with `storage: "database"` for multi-instance or serverless ([Better Auth rate limit](https://www.better-auth.com/docs/concepts/rate-limit)). A separate DB-backed throttle plus honeypot on `/register` |
+| Rate limiting | Better Auth limiter (on by default in production; sign-in limited to 3 per 10 s) with `storage: "database"` for multi-instance or serverless ([Better Auth rate limit](https://www.better-auth.com/docs/concepts/rate-limit)). A separate DB-backed throttle, honeypot and Cloudflare Turnstile (verified server-side, client IP not sent, fails closed in production) on `/register` |
 | Authorization | DAL `requirePermission` in every action, query and route handler. Hospital-scoped loads. DTOs only. `server-only` imports. Matrix-driven tests (section 12) |
 | Validation | Zod 4 on every server entry point. E.164 phone normalization. Enum checks. Date sanity (DOB, required-by). Integer units > 0 at both Zod and DB level |
 | Data integrity | FKs, composite FK on donations, CHECK constraints, partial unique on active consent, guarded status updates, append-only history and audit (trigger) |
 | Framework hygiene | Track Next.js security releases (four in Jul–Sep 2026 ([Next.js blog](https://nextjs.org/blog))). Avoid `images.remotePatterns`. No `"use cache"` on PII. Set `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` when self-hosting more than one instance ([Next.js Data Security](https://nextjs.org/docs/app/guides/data-security)) |
 | Transport / storage | TLS everywhere, including app→DB. Disk or managed encryption at rest. Encrypted backups with a tested restore, subject to the same residency decision. A least-privilege app DB role (no DDL) separate from the migration role |
-| Logging | Structured logger with key-based PII redaction. No PII in URLs, client console logs or error messages. No third-party analytics on `/register` |
+| Logging | Structured logger with key-based PII redaction. No PII in URLs, client console logs or error messages. No third-party analytics on `/register` (Turnstile is a bot check, not analytics; its data transfer to Cloudflare falls under L1/L3) |
 | Secrets | Environment variables only. `.env*` git-ignored. Separate secrets per environment. Seed data clearly fictional |
 
 **Technical Decision:** no application-level field encryption of phone numbers in the MVP. *Reason:* access control, masking, read auditing and encryption at rest address the realistic threats (insider browsing, stolen disks or backups) without breaking search. *Tradeoff:* a full database compromise exposes contacts in plaintext. Revisit if the hosting decision lands on a shared or foreign environment.
@@ -700,7 +700,7 @@ Server Actions stay thin and are covered through the services they call plus the
 | A3 | Staff contact donors manually from hospital or personal phones. The system stores no message content | Low |
 | A4 | Only whole-blood donations are recorded (`donationType = WHOLE_BLOOD`), and "unit" means one collection | Medium: apheresis would need extra types and intervals |
 | A5 | Donors have Egyptian mobile numbers, one donor per number per hospital | Medium: shared family phones would collide with the unique constraint |
-| A6 | Public registrants are adults. Under-18 submissions are rejected | Depends on M3/L9 |
+| A6 | Public registrants are adults. The public form accepts ages 18–60 inclusive (owner decision, 2026-12-23); staff entry keeps only the 18+ check | Depends on M3/L9 |
 | A7 | No geocoding. Location = city + hospital-managed area | Low. Distance can be added later with coordinates |
 | A8 | A request's blood group is the patient's ABO/RhD. Requests for stock replenishment set the group being sought | Medium. See O3 |
 | A9 | Staff accounts are created by ADMIN. No self-signup | Low |

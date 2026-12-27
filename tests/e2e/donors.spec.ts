@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { createPrismaClient } from "../../src/server/db-client";
+import { pickDate, waitForTurnstile } from "./support/form";
 import { submitLogin } from "./support/sign-in";
 
 /**
@@ -31,13 +32,14 @@ async function register(page: Page, name: string, phone: string): Promise<void> 
   await page.goto("/register");
   await page.getByLabel("Full name").fill(name);
   await page.getByLabel("Mobile number").fill(phone);
-  await page.getByLabel("Date of birth").fill("1992-03-14");
+  await pickDate(page, "Date of birth", "1992-03-14");
   await page.getByLabel("Blood group", { exact: true }).selectOption({ label: "B+" });
   await page.getByLabel("City").fill("Quseir");
   await page.getByRole("radio", { name: "No", exact: true }).check();
   await page.getByRole("radio", { name: "Phone call" }).check();
   await page.getByRole("checkbox", { name: /store and process my data/ }).check();
   await page.getByRole("checkbox", { name: /contacted by phone or WhatsApp/ }).check();
+  await waitForTurnstile(page);
   await page.getByRole("button", { name: "Register" }).click();
   await expect(page).toHaveURL(/\/register\/thanks$/);
 }
@@ -60,12 +62,13 @@ test.describe("public registration", () => {
   test("shows field errors without losing input", async ({ page }) => {
     await asDistinctClient(page);
     await page.goto("/register");
-    await page.getByLabel("Full name").fill("E2E Fictional Minor");
-    await page.getByLabel("Date of birth").fill("2015-01-01");
+    await page.getByLabel("Full name").fill("E2E Fictional Person");
+    await pickDate(page, "Date of birth", "1990-06-15");
     await page.getByRole("button", { name: "Register" }).click();
-    await expect(page.getByText("You must be 18 or older to register.")).toBeVisible();
+    await expect(page.getByText("Enter a valid Egyptian mobile number", { exact: false })).toBeVisible();
     await expect(page.getByText("This consent is needed to register.")).toBeVisible();
-    await expect(page.getByLabel("Full name")).toHaveValue("E2E Fictional Minor");
+    await expect(page.getByLabel("Full name")).toHaveValue("E2E Fictional Person");
+    await expect(page.getByRole("button", { name: "Date of birth", exact: true })).toContainText("June 15, 1990");
   });
 });
 
@@ -92,6 +95,7 @@ test.describe("staff donor workflow", () => {
     await expect(card).toContainText("self-reported");
 
     await card.getByRole("button", { name: "Verify" }).click();
+    await page.getByRole("dialog", { name: "Verify" }).getByRole("button", { name: "Verify" }).click();
     await expect(page.getByTestId("pending-donor").filter({ hasText: name })).toHaveCount(0);
 
     // Profile: verified, then record eligibility.
@@ -102,8 +106,12 @@ test.describe("staff donor workflow", () => {
     await expect(page.getByRole("heading", { name })).toBeVisible();
     await expect(page.getByText("Verified", { exact: true }).first()).toBeVisible();
 
-    await page.getByLabel("Assessment").selectOption({ label: "Eligible" });
+    await page.getByRole("tab", { name: "Eligibility" }).click();
     await page.getByRole("button", { name: "Record assessment" }).click();
+    const dialog = page.getByRole("dialog", { name: "Record assessment" });
+    await dialog.getByLabel("Assessment").selectOption({ label: "Eligible" });
+    await dialog.getByRole("button", { name: "Record assessment" }).click();
+    await expect(dialog).toBeHidden();
     await expect(page.getByRole("listitem").filter({ hasText: "Dev Coordinator" }).filter({ hasText: "Eligible" })).toBeVisible();
 
     // Audited phone reveal.

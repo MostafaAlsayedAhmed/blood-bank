@@ -1,54 +1,224 @@
 @import "tailwindcss";
 
-/* Calm healthcare/admin palette. Tokens follow shadcn/ui naming so generated
-   components drop in unchanged. */
+/* BloodConnect design tokens mapped to shadcn/ui semantic names so existing
+   components inherit the palette automatically. */
 :root {
-  --radius: 0.5rem;
-  --background: oklch(0.985 0.002 247);
-  --foreground: oklch(0.21 0.02 260);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.02 260);
-  --muted: oklch(0.955 0.005 250);
-  --muted-foreground: oklch(0.5 0.02 257);
-  --border: oklch(0.91 0.008 255);
-  --input: oklch(0.88 0.01 255);
-  --ring: oklch(0.55 0.15 25);
-  --primary: oklch(0.5 0.17 25);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.955 0.005 250);
-  --secondary-foreground: oklch(0.25 0.02 260);
-  --destructive: oklch(0.55 0.21 27);
-  --destructive-foreground: oklch(0.985 0 0);
+  --radius: 0.75rem;
+
+  /* Brand & primary */
+  --primary: #a61b35;
+  --primary-hover: #7f1429;
+  --primary-subtle: #fce8ec;
+  --primary-dim: #a61b35;
+  --primary-foreground: #ffffff;
+
+  /* Surfaces & neutrals */
+  --background: #f8fafc;
+  --foreground: #1e293b;
+  --surface: #ffffff;
+  --surface-container: #f1f5f9;
+  --surface-container-high: #e9eef5;
+  --surface-container-lowest: #ffffff;
+  --card: #ffffff;
+  --card-foreground: #1e293b;
+
+  /* Muted & secondary */
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #263746;
+
+  /* Borders & focus */
+  --border: #e2e8f0;
+  --border-subtle: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #a61b35;
+
+  /* Status */
+  --success: #16a34a;
+  --warning: #d97706;
+  --error: #dc2626;
+  --info: #2563eb;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --primary: #e11d48;
+  --primary-hover: #f43f5e;
+  --primary-subtle: #3b0712;
+  --primary-dim: #ffb2b7;
+  --primary-foreground: #ffffff;
+
+  --background: #0a0f1d;
+  --foreground: #f1f5f9;
+  --surface: #0e1321;
+  --surface-container: #131c31;
+  --surface-container-high: #161f36;
+  --surface-container-lowest: #060913;
+  --card: #0e1321;
+  --card-foreground: #f1f5f9;
+
+  --muted: #131c31;
+  --muted-foreground: #a7b2c8;
+  --secondary: #161f36;
+  --secondary-foreground: #94a3b8;
+
+  --border: #23324d;
+  --border-subtle: #1d293f;
+  --input: #23324d;
+  --ring: #e11d48;
+
+  --success: #10b981;
+  --warning: #fbbf24;
+  --error: #fb7185;
+  --info: #38bdf8;
+  --destructive: #fb7185;
+  --destructive-foreground: #060913;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-lowest: var(--surface-container-lowest);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-dim: var(--primary-dim);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-info: var(--info);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 2px);
-  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Noto Sans Arabic", "Helvetica Neue", Arial, sans-serif;
+  --radius-lg: calc(var(--radius) + 4px);
+  --font-sans: var(--font-geist-sans), var(--font-arabic), Arial, Helvetica, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   * {
     border-color: var(--color-border);
   }
+  /* Keeps focused or scrolled-to fields clear of the sticky headers. */
+  html {
+    scroll-padding-top: 5rem;
+  }
   body {
     background: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
   }
+  [dir="rtl"] body {
+    font-family: var(--font-arabic), var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  }
+  ::selection {
+    background: var(--color-primary-subtle);
+    color: var(--color-foreground);
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .ui-check:checked {
+    background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 20 20' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M5.5 10.5l3 3 6-7' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3e%3c/svg%3e");
+    background-size: 100% 100%;
+    background-position: center;
+  }
+}
+
+/* react-day-picker theme. Unlayered with a scoping class so it overrides the library's own CSS. */
+.rdp-root.rdp-themed {
+  --rdp-accent-color: var(--primary);
+  --rdp-accent-background-color: var(--primary-subtle);
+  --rdp-day-height: 2.5rem;
+  --rdp-day-width: 2.5rem;
+  --rdp-day_button-height: 2.25rem;
+  --rdp-day_button-width: 2.25rem;
+  --rdp-day_button-border-radius: 0.75rem;
+  --rdp-day_button-border: 0;
+  --rdp-selected-border: 0;
+  --rdp-today-color: var(--primary);
+  --rdp-nav-height: 2.5rem;
+  --rdp-nav_button-height: 2.25rem;
+  --rdp-nav_button-width: 2.25rem;
+  --rdp-weekday-opacity: 1;
+  font-size: 0.875rem;
+}
+.rdp-themed .rdp-day {
+  padding: 1px;
+}
+.rdp-themed .rdp-day_button {
+  margin-inline: auto;
+  transition: background-color 120ms;
+}
+.rdp-themed .rdp-day_button:hover:not(:disabled) {
+  background: var(--muted);
+}
+.rdp-themed .rdp-today:not(.rdp-outside) .rdp-day_button {
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.rdp-themed .rdp-selected {
+  font-size: inherit;
+}
+.rdp-themed .rdp-selected .rdp-day_button,
+.rdp-themed .rdp-selected .rdp-day_button:hover {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.rdp-themed .rdp-day_button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.rdp-themed .rdp-weekday {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+.rdp-themed .rdp-month_caption {
+  font-size: 0.875rem;
+}
+.rdp-themed .rdp-dropdown_root {
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--card);
+}
+.rdp-themed .rdp-dropdown_root:hover {
+  background: var(--muted);
+}
+.rdp-themed .rdp-dropdown:focus-visible ~ .rdp-caption_label {
+  outline: none;
+}
+.rdp-themed .rdp-dropdown_root:has(.rdp-dropdown:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.rdp-themed .rdp-caption_label {
+  gap: 0.25rem;
+}
+.rdp-themed .rdp-button_previous:hover:not(:disabled),
+.rdp-themed .rdp-button_next:hover:not(:disabled) {
+  background: var(--muted);
+  border-radius: 0.625rem;
 }

@@ -1,6 +1,6 @@
 import * as z from "zod";
 import { BLOOD_GROUPS } from "@/domain/blood-group";
-import { ageOn, ISO_MONTH, isValidIsoDate } from "@/domain/dates";
+import { ageOn, ISO_MONTH, isoNextDay, isoYearsBefore, isValidIsoDate } from "@/domain/dates";
 import { normalizeEgyptianMobile } from "@/domain/phone";
 import {
   AVAILABILITIES,
@@ -25,6 +25,9 @@ import {
 // Assumption A6: Law 8/2021 bars donation by children, so registrants must be adults.
 // The actual donor age range is Medical Rule Required M3 and is NOT enforced here.
 export const MIN_REGISTRATION_AGE_YEARS = 18;
+// Owner decision (2026-12-23): the public form accepts ages 18–60 inclusive. This only
+// bounds who may self-register; donor eligibility by age stays M3 (staff entry is not capped).
+export const PUBLIC_REGISTRATION_AGE = { minYears: MIN_REGISTRATION_AGE_YEARS, maxYears: 60 } as const;
 // Sanity bound against typos (e.g. 1826), not a medical upper age limit.
 const MAX_PLAUSIBLE_AGE_YEARS = 120;
 
@@ -59,6 +62,23 @@ function dateOfBirth(today: string) {
     .refine(isValidIsoDate, { error: "invalidDate", abort: true })
     .refine((v) => v <= today && ageOn(v, today) <= MAX_PLAUSIBLE_AGE_YEARS, { error: "invalidDate", abort: true })
     .refine((v) => ageOn(v, today) >= MIN_REGISTRATION_AGE_YEARS, { error: "underAge" });
+}
+
+function publicDateOfBirth(today: string) {
+  const { minYears, maxYears } = PUBLIC_REGISTRATION_AGE;
+  return z
+    .string({ error: "required" })
+    .refine(isValidIsoDate, { error: "invalidDate", abort: true })
+    .refine((v) => v <= today && ageOn(v, today) <= MAX_PLAUSIBLE_AGE_YEARS, { error: "invalidDate", abort: true })
+    .refine((v) => ageOn(v, today) >= minYears && ageOn(v, today) <= maxYears, { error: "registrationAge" });
+}
+
+/** Earliest and latest date of birth the public form accepts on `today` (inclusive). */
+export function publicDateOfBirthBounds(today: string): { min: string; max: string } {
+  return {
+    min: isoNextDay(isoYearsBefore(today, PUBLIC_REGISTRATION_AGE.maxYears + 1)),
+    max: isoYearsBefore(today, PUBLIC_REGISTRATION_AGE.minYears),
+  };
 }
 
 function pastMonth(today: string) {
@@ -110,6 +130,7 @@ export function lastDonationMonthFor(donatedBefore: DonatedBefore, month: string
 export function registrationSchema(today: string) {
   return z.object({
     ...donorFields(today),
+    dateOfBirth: publicDateOfBirth(today),
     // Two separate, unticked consents (spec D13). Registry consent is required to
     // store the record; contact consent is optional and gates matching (spec §8).
     consentRegistry: checkbox.refine((v) => v, { error: "consentRequired" }),
@@ -120,6 +141,9 @@ export type RegistrationInput = z.infer<ReturnType<typeof registrationSchema>>;
 
 /** Honeypot field name. Real users never see or fill it. */
 export const HONEYPOT_FIELD = "website";
+
+/** Hidden field the Cloudflare Turnstile widget fills with its token. Checked outside the schema. */
+export const TURNSTILE_FIELD = "cf-turnstile-response";
 
 // ─── Staff entry and edit (W2) ───────────────────────────────────────────────
 

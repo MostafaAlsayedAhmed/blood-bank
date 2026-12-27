@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   donorFiltersSchema,
   lastDonationMonthFor,
+  publicDateOfBirthBounds,
   recordEligibilitySchema,
   registrationSchema,
   setAvailabilitySchema,
+  staffCreateDonorSchema,
 } from "@/domain/donor/schemas";
 
 const TODAY = "2026-10-02";
@@ -48,9 +50,21 @@ describe("registration schema (W1)", () => {
     expect(registrationSchema(TODAY).parse({ ...valid, consentContact: "on" }).consentContact).toBe(true);
   });
 
-  it("rejects under-18 registrants (A6) with a specific message", () => {
-    expect(errorsFor({ ...valid, dateOfBirth: "2008-10-03" })).toEqual({ dateOfBirth: "underAge" });
+  it("accepts public registrants aged 18 to 60 inclusive (A6, owner decision)", () => {
+    expect(errorsFor({ ...valid, dateOfBirth: "2008-10-03" })).toEqual({ dateOfBirth: "registrationAge" });
     expect(errorsFor({ ...valid, dateOfBirth: "2008-10-02" })).toEqual({});
+    expect(errorsFor({ ...valid, dateOfBirth: "1965-10-03" })).toEqual({});
+    expect(errorsFor({ ...valid, dateOfBirth: "1965-10-02" })).toEqual({ dateOfBirth: "registrationAge" });
+  });
+
+  it("exposes the same inclusive bounds for the date picker", () => {
+    expect(publicDateOfBirthBounds(TODAY)).toEqual({ min: "1965-10-03", max: "2008-10-02" });
+    expect(publicDateOfBirthBounds("2028-02-29")).toEqual({ min: "1967-03-01", max: "2010-02-28" });
+  });
+
+  it("does not cap the age on staff entry (M3 still open)", () => {
+    const staff = staffCreateDonorSchema(TODAY).safeParse({ ...valid, dateOfBirth: "1950-01-01" });
+    expect(staff.success).toBe(true);
   });
 
   it("rejects impossible and future dates of birth", () => {

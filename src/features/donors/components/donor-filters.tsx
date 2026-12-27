@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { BLOOD_GROUPS, bloodGroupLabel } from "@/domain/blood-group";
@@ -36,11 +37,11 @@ export function DonorFiltersForm({ filters, areas }: Props) {
   ];
 
   return (
-    <form method="get" action="/donors" className="flex flex-col gap-3 rounded-lg border bg-card p-4" aria-label={t("filters")}>
+    <form method="get" action="/donors" className="flex flex-col gap-4 rounded-2xl border bg-card p-4 shadow-xs sm:p-5" aria-label={t("filters")}>
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {selects.map((s) => (
           <div key={s.name} className="flex flex-col gap-1.5">
-            <Label htmlFor={`filter-${s.name}`}>{s.label}</Label>
+            <Label htmlFor={`filter-${s.name}`} className="text-xs text-muted-foreground">{s.label}</Label>
             <Select id={`filter-${s.name}`} name={s.name} defaultValue={(filters[s.name] as string | undefined) ?? ""}>
               <option value="">{t("any")}</option>
               {s.options.map(([value, label]) => (
@@ -52,19 +53,13 @@ export function DonorFiltersForm({ filters, areas }: Props) {
           </div>
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-4">
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="needsReview" value="1" defaultChecked={filters.needsReview === "1"} className="size-4 accent-primary" />
+      <div className="flex flex-wrap items-center gap-4 border-t pt-4">
+        <label className="flex cursor-pointer items-center gap-2 text-sm">
+          <Checkbox name="needsReview" value="1" defaultChecked={filters.needsReview === "1"} />
           {t("needsReviewFilter")}
         </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            name="reassessmentDue"
-            value="1"
-            defaultChecked={filters.reassessmentDue === "1"}
-            className="size-4 accent-primary"
-          />
+        <label className="flex cursor-pointer items-center gap-2 text-sm">
+          <Checkbox name="reassessmentDue" value="1" defaultChecked={filters.reassessmentDue === "1"} />
           {t("reassessmentDueFilter")}
         </label>
         <div className="ms-auto flex gap-2">

@@ -4,60 +4,81 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { registerAction, type RegistrationState } from "@/features/registration/actions";
+import { TurnstileWidget } from "@/features/registration/components/turnstile-widget";
 import { DonorFields, type AreaOption } from "@/features/donors/components/donor-fields";
-import { FormAlert, SubmitButton, fieldErrorsOf, useFieldError } from "@/components/shared/form-kit";
+import {
+  AlertText,
+  FormAlert,
+  FormSection,
+  SubmitButton,
+  fieldErrorsOf,
+  useFieldError,
+  useFocusFirstError,
+} from "@/components/shared/form-kit";
+import { Checkbox, choiceCardClass } from "@/components/ui/checkbox";
 import { HONEYPOT_FIELD } from "@/domain/donor/schemas";
+import { cn } from "@/lib/utils";
+
+type Props = {
+  areas: readonly AreaOption[];
+  today: string;
+  /** Cloudflare Turnstile site key; the widget is omitted when not configured (development). */
+  turnstileSiteKey: string | null;
+};
 
 /**
  * Public form (W1). Progressive enhancement: a plain form posting to a Server
- * Action, so it works before JavaScript loads on weak phones (spec §8).
+ * Action, so the fields work before JavaScript loads on weak phones (spec §8).
+ * The Turnstile check itself needs JavaScript.
  */
-export function RegistrationForm({ areas }: { areas: readonly AreaOption[] }) {
+export function RegistrationForm({ areas, today, turnstileSiteKey }: Props) {
   const t = useTranslations("register");
   const tNotice = useTranslations("privacyNotice");
   const fieldError = useFieldError();
   const [state, formAction] = useActionState<RegistrationState, FormData>(registerAction, null);
   const consentError = fieldErrorsOf(state, "consentRegistry")?.[0];
-  const throttled = state?.ok && state.data === "throttled";
+  const outcome = state?.ok ? state.data : null;
+  const formRef = useFocusFirstError(state);
 
   return (
-    <form action={formAction} className="flex flex-col gap-5" noValidate>
-      <DonorFields state={state} areas={areas} />
+    <form ref={formRef} action={formAction} className="flex flex-col gap-5" noValidate>
+      <DonorFields state={state} areas={areas} today={today} publicForm />
 
-      <fieldset className="flex flex-col gap-3 rounded-lg border p-4">
-        <legend className="px-1 text-sm font-semibold">{t("consentHeading")}</legend>
-        <p className="text-sm text-muted-foreground">
-          {t("consentIntro")}{" "}
-          <Link href="/privacy" target="_blank" className="font-medium text-primary underline underline-offset-4">
-            {t("privacyLink")}
-          </Link>
-        </p>
+      <FormSection
+        id="section-consent"
+        title={t("consentHeading")}
+        description={
+          <>
+            {t("consentIntro")}{" "}
+            <Link href="/privacy" target="_blank" className="font-semibold text-primary underline underline-offset-4">
+              {t("privacyLink")}
+            </Link>
+          </>
+        }
+      >
         {/* Two separate, unticked consents (spec D13). */}
-        <label className="flex items-start gap-3 text-sm">
-          <input
-            type="checkbox"
-            name="consentRegistry"
-            defaultChecked={state?.values?.consentRegistry === "on"}
-            aria-invalid={Boolean(consentError)}
-            aria-describedby={consentError ? "consentRegistry-error" : undefined}
-            className="mt-0.5 size-4 shrink-0 accent-primary"
-          />
-          <span>{tNotice("consentRegistry")}</span>
-        </label>
-        {consentError ? (
-          <p id="consentRegistry-error" className="text-sm text-destructive">
-            {fieldError(consentError)}
-          </p>
-        ) : null}
-        <label className="flex items-start gap-3 text-sm">
-          <input
-            type="checkbox"
-            name="consentContact"
-            defaultChecked={state?.values?.consentContact === "on"}
-            className="mt-0.5 size-4 shrink-0 accent-primary" />
+        <div className="flex flex-col gap-2">
+          <label className={cn(choiceCardClass, "items-start leading-relaxed", consentError && "border-destructive")}>
+            <Checkbox
+              name="consentRegistry"
+              defaultChecked={state?.values?.consentRegistry === "on"}
+              aria-invalid={Boolean(consentError)}
+              aria-describedby={consentError ? "consentRegistry-error" : undefined}
+              className="mt-0.5"
+            />
+            <span>{tNotice("consentRegistry")}</span>
+          </label>
+          {consentError ? (
+            <p id="consentRegistry-error" className="text-sm text-destructive">
+              {fieldError(consentError)}
+            </p>
+          ) : null}
+        </div>
+        <label className={cn(choiceCardClass, "items-start leading-relaxed")}>
+          <Checkbox name="consentContact" defaultChecked={state?.values?.consentContact === "on"} className="mt-0.5" />
           <span>{tNotice("consentContact")}</span>
         </label>
-      </fieldset>
+      </FormSection>
 
       {/* Honeypot: hidden from people and assistive tech; bots tend to fill it. */}
       <div aria-hidden="true" className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0 [clip:rect(0,0,0,0)]">
@@ -65,14 +86,17 @@ export function RegistrationForm({ areas }: { areas: readonly AreaOption[] }) {
         <input id={HONEYPOT_FIELD} name={HONEYPOT_FIELD} type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      {throttled ? (
-        <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          {t("throttled")}
-        </p>
+      {turnstileSiteKey ? (
+        <div role="group" aria-label={t("humanCheck")} className="flex flex-col gap-2">
+          <TurnstileWidget siteKey={turnstileSiteKey} resetSignal={state} />
+          {outcome === "captchaFailed" ? <p className="text-sm text-destructive">{fieldError("captchaFailed")}</p> : null}
+        </div>
       ) : null}
+
+      {outcome === "throttled" ? <AlertText>{t("throttled")}</AlertText> : null}
       <FormAlert state={state} messages={{ INTERNAL: t("unavailable") }} />
 
-      <SubmitButton size="lg" pendingLabel={t("submitting")}>
+      <SubmitButton size="lg" className="h-12 w-full text-base" pendingLabel={t("submitting")}>
         {t("submit")}
       </SubmitButton>
     </form>

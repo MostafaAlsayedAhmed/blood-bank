@@ -5,6 +5,8 @@ import { requirePagePermission } from "@/server/auth/dal";
 import { getDonorForEdit, listActiveAreas } from "@/server/queries/donors";
 import { isDomainError } from "@/domain/errors";
 import { DonorForm } from "@/features/donors/components/donor-form";
+import { PageHeader } from "@/components/shared/page-header";
+import { hospitalToday } from "@/lib/today";
 
 export default async function EditDonorPage({ params }: { params: Promise<{ donorId: string }> }) {
   const ctx = await requirePagePermission("donor:update");
@@ -20,8 +22,8 @@ export default async function EditDonorPage({ params }: { params: Promise<{ dono
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{t("editTitle")}</h1>
-      <DonorForm mode="edit" donorId={values.id} areas={areas} defaults={values} />
+      <PageHeader title={t("editTitle")} />
+      <DonorForm mode="edit" donorId={values.id} areas={areas} defaults={values} today={hospitalToday()} />
     </div>
   );
 }

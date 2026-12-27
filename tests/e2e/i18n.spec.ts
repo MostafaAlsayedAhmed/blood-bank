@@ -13,6 +13,15 @@ test.describe("Arabic and RTL", () => {
     await expect(page.getByLabel("رقم الهاتف المحمول")).toHaveAttribute("dir", "ltr");
   });
 
+  test("the date picker opens right-to-left from anywhere on the field", async ({ page }) => {
+    await page.goto("/register");
+    const trigger = page.getByRole("button", { name: "تاريخ الميلاد", exact: true });
+    await trigger.click({ position: { x: 20, y: 10 } });
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator(".rdp-root")).toHaveAttribute("dir", "rtl");
+  });
+
   test("the language switcher changes language and direction, and remembers it", async ({ page }) => {
     await page.goto("/register");
     await page.getByRole("button", { name: "English" }).click();

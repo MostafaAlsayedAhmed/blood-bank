@@ -8,38 +8,40 @@ import type { DonorRow } from "@/server/queries/donors";
 export function DonorTable({ rows, caption }: { rows: readonly DonorRow[]; caption: string }) {
   const t = useTranslations("donors");
   return (
-    <div className="overflow-x-auto rounded-lg border bg-card">
+    <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs">
       <table className="w-full min-w-[44rem] text-sm">
         <caption className="sr-only">{caption}</caption>
-        <thead className="border-b bg-muted/50 text-start text-xs text-muted-foreground">
+        <thead className="border-b bg-muted/60 text-start text-xs text-muted-foreground">
           <tr>
-            <th scope="col" className="px-3 py-2 text-start font-medium">{t("columns.name")}</th>
-            <th scope="col" className="px-3 py-2 text-start font-medium">{t("columns.phone")}</th>
-            <th scope="col" className="px-3 py-2 text-start font-medium">{t("columns.bloodGroup")}</th>
-            <th scope="col" className="px-3 py-2 text-start font-medium">{t("columns.status")}</th>
-            <th scope="col" className="px-3 py-2 text-start font-medium">{t("columns.area")}</th>
-            <th scope="col" className="px-3 py-2 text-start font-medium">{t("columns.registered")}</th>
+            <th scope="col" className="px-4 py-3 text-start font-semibold">{t("columns.name")}</th>
+            <th scope="col" className="px-4 py-3 text-start font-semibold">{t("columns.phone")}</th>
+            <th scope="col" className="px-4 py-3 text-start font-semibold">{t("columns.bloodGroup")}</th>
+            <th scope="col" className="px-4 py-3 text-start font-semibold">{t("columns.status")}</th>
+            <th scope="col" className="px-4 py-3 text-start font-semibold">{t("columns.area")}</th>
+            <th scope="col" className="px-4 py-3 text-start font-semibold">{t("columns.registered")}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className="border-b last:border-b-0 hover:bg-muted/30">
-              <td className="px-3 py-2">
-                <Link href={`/donors/${row.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
+            <tr key={row.id} className="border-b transition-colors last:border-b-0 hover:bg-muted/40">
+              <td className="px-4 py-3">
+                <Link href={`/donors/${row.id}`} className="font-semibold text-foreground underline-offset-4 hover:text-primary hover:underline">
                   {row.fullName}
                 </Link>
               </td>
-              <td className="px-3 py-2 font-mono text-xs" dir="ltr">
-                {row.maskedPhone}
+              <td className="px-4 py-3 text-start font-mono text-xs">
+                <span dir="ltr" className="inline-block">
+                  {row.maskedPhone}
+                </span>
               </td>
-              <td className="px-3 py-2">
+              <td className="px-4 py-3">
                 <BloodGroupBadge value={row.bloodGroup} />
               </td>
-              <td className="px-3 py-2">
+              <td className="px-4 py-3">
                 <DonorStatusBadges {...row} />
               </td>
-              <td className="px-3 py-2">{row.areaName ?? t("areaNotListed")}</td>
-              <td className="px-3 py-2 whitespace-nowrap">
+              <td className="px-4 py-3">{row.areaName ?? t("areaNotListed")}</td>
+              <td className="px-4 py-3 whitespace-nowrap">
                 <DateText value={row.createdAt} />
               </td>
             </tr>

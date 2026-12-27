@@ -20,7 +20,12 @@
     "pageOf": "صفحة {page} من {pages}",
     "saved": "تم الحفظ.",
     "by": "بواسطة {name}",
-    "version": "الإصدار {version}"
+    "version": "الإصدار {version}",
+    "chooseDate": "اختر التاريخ",
+    "chooseMonth": "اختر الشهر",
+    "clear": "مسح",
+    "year": "السنة",
+    "close": "إغلاق"
   },
   "language": {
     "label": "اللغة"
@@ -81,6 +86,8 @@
     "invalidPhone": "أدخل رقم هاتف محمول مصريًا صحيحًا، مثل 010 0000 0000.",
     "invalidDate": "أدخل تاريخًا صحيحًا.",
     "underAge": "يجب أن يكون عمرك 18 عامًا أو أكثر للتسجيل.",
+    "registrationAge": "يجب أن يكون عمرك بين 18 و60 عامًا للتسجيل.",
+    "captchaFailed": "تعذّر التأكد من أنك لست روبوتًا. يرجى إكمال التحقق والمحاولة مرة أخرى.",
     "dateInFuture": "لا يمكن أن يكون هذا التاريخ في المستقبل.",
     "dateNotInFuture": "اختر تاريخًا بعد اليوم.",
     "consentRequired": "هذه الموافقة مطلوبة للتسجيل.",
@@ -179,6 +186,11 @@
     "phone": "رقم الهاتف المحمول",
     "phoneHint": "رقم هاتف محمول مصري، مثل 010 0000 0000.",
     "dateOfBirth": "تاريخ الميلاد",
+    "dateOfBirthHint": "يجب أن يكون السن بين 18 و60 سنة.",
+    "sectionPersonal": "البيانات الشخصية",
+    "sectionDonation": "فصيلة الدم والتبرع السابق",
+    "sectionContact": "طريقة التواصل",
+    "humanCheck": "التحقق الأمني",
     "bloodGroup": "فصيلة الدم",
     "bloodGroupHint": "إذا لم تكن متأكدًا، اختر \"لا أعرف\".",
     "city": "المدينة",
@@ -262,7 +274,14 @@
       "statuses": "الحالة",
       "nextEligibleOn": "التبرع التالي اعتبارًا من {date}",
       "ineligibleUntil": "حتى {date}",
-      "unavailableUntil": "حتى {date}"
+      "unavailableUntil": "حتى {date}",
+      "details": "التفاصيل",
+      "sections": "أقسام سجل المتبرع",
+      "contact": "التواصل والمعلومات الأساسية",
+      "ageLabel": "العمر",
+      "location": "الموقع",
+      "availabilityActivity": "الإتاحة والنشاط",
+      "pendingTitle": "هذا التسجيل بانتظار المراجعة"
     },
     "verification": {
       "title": "التحقق",
